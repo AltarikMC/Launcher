@@ -3,6 +3,9 @@ const globals = require('globals')
 const neostandard = require('neostandard')
 
 module.exports = [
+  {
+    ignores: ['.vite/**', 'out/**', 'node_modules/**'],
+  },
   js.configs.recommended,
   ...neostandard(),
   {

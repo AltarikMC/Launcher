@@ -30,7 +30,7 @@ function createWindow () {
     // icon: iconPath,
     webPreferences: {
       sandbox: false,
-      preload: join(__dirname, 'preload.js'),
+      preload: join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true
     },
