@@ -5,9 +5,9 @@ import crypto from 'crypto'
 import { join } from 'path'
 import logger from 'electron-log'
 import { Auth } from 'msmc'
-import decompress from 'decompress'
-import decompressTar from 'decompress-targz'
-import decompressUnzip from 'decompress-unzip'
+import decompress from '@xhmikosr/decompress'
+import decompressTar from '@xhmikosr/decompress-targz'
+import decompressUnzip from '@xhmikosr/decompress-unzip'
 
 const { Client } = mlc
 
