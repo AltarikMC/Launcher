@@ -1,7 +1,7 @@
 {
   "name": "altarik-launcher",
   "author": "Altarik",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Altarik Launcher",
   "main": ".vite/build/main.cjs",
   "homepage": "https://altarik.fr/",
