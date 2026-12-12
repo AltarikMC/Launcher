@@ -55,7 +55,6 @@
     "electron-log": "^5.4.4",
     "electron-squirrel-startup": "^1.0.1",
     "minecraft-launcher-core": "^3.18.2",
-    "msmc": "^5.0.5",
     "node-fetch": "^3.3.2",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",

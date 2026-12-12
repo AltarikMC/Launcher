@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, inject } from 'vue'
 import { useRouter } from 'vue-router'
-import { showSuccess, showError, showInfo } from './utils'
+import { showSuccess, showError, showInfo, showWarning } from './utils'
 import './assets/css/index.css'
 import Dividers from './components/Dividers.vue'
 import QuantityInput from './components/QuantityInput.vue'
@@ -89,7 +89,15 @@ function launchBtnClick () {
     }
 }
 
-function disconnectBtn () {
+async function disconnectBtn () {
+    try {
+        await window.electronAPI.ipc.invoke('logout')
+    } catch (err) {
+        console.error(err)
+        showError('Erreur de déconnexion', 'Impossible de vous déconnecter. Réessayez plus tard.')
+        return
+    }
+    displayFullscreen.value = false
     router.push('/login')
     showSuccess('Déconnecté', 'Vous avez été déconnecté de votre compte')
 }
@@ -168,6 +176,11 @@ window.electronAPI.ipc.on('close', (_e) => {
 
 window.electronAPI.ipc.on('launchError', (e) => {
     showError(e.title, e.body)
+})
+
+window.electronAPI.ipc.on('sessionExpired', () => {
+    showWarning('Session expirée', 'Votre session a expiré, veuillez vous reconnecter.')
+    router.push('/login')
 })
 </script>
 <template>

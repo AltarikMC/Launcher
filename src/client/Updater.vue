@@ -1,6 +1,6 @@
 <script setup>
 import './assets/css/checkingUpdate.css'
-import { ref, onMounted, inject } from 'vue'
+import { ref, onMounted } from 'vue'
 import Fullscreen from './components/Fullscreen.vue'
 import { showError } from './utils'
 import { useRouter } from 'vue-router'
@@ -18,6 +18,17 @@ function openLinkExternal () {
     window.electronAPI.shell.openExternal(downloadLink.value)
 }
 
+async function routeAfterUpdate () {
+    let authenticated = false
+    try {
+        const status = await window.electronAPI.ipc.invoke('auth-status')
+        authenticated = Boolean(status && status.authenticated)
+    } catch (err) {
+        console.error(err)
+    }
+    router.push(authenticated ? '/main' : '/login')
+}
+
 onMounted(() => {
     sendCheckingUpdate()
 })
@@ -26,7 +37,7 @@ window.electronAPI.ipc.on('updater', (event) => {
     console.log(event)
     let event_type = event.status
     if(event_type === 'success' || event_type === 'error') {
-        router.push('/login')
+        routeAfterUpdate()
     }
     if(event_type === 'error') {
         showError(event.message, event.body)
