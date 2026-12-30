@@ -21,6 +21,7 @@ console.log('__filename: ' + __dirname)
 // const iconPath = join(__dirname, 'icon.ico')
 
 let win = null
+let sessionRestore = null
 
 function createWindow () {
   win = new BrowserWindow({
@@ -57,7 +58,7 @@ ipcMain.on('winReady', (event) => {
 })
 
 ipcMain.on('pageReady', (event) => {
-  event.sender.send('nick', { name: minecraft.auth.name })
+  event.sender.send('nick', { name: minecraft.auth ? minecraft.auth.name : null })
   minecraft.getModsInformations(event)
 })
 
@@ -74,6 +75,9 @@ function main () {
 
   app.whenReady().then(() => {
     createWindow()
+    sessionRestore = minecraft.restoreSession().catch((err) => {
+      logger.warn('Unable to restore the previous session: ' + (err && err.message ? err.message : err))
+    })
   })
 
   app.on('window-all-closed', () => {
@@ -96,12 +100,21 @@ function main () {
     }
   })
 
-  ipcMain.on('login', (event, args) => {
-    minecraft.login(event, win, args.user, args.pass)
+  ipcMain.handle('auth-status', async () => {
+    if (sessionRestore) {
+      await sessionRestore
+    }
+    return {
+      authenticated: minecraft.auth !== null
+    }
   })
 
   ipcMain.on('microsoft-login', (event) => {
-    minecraft.microsoftLogin(event)
+    minecraft.microsoftLogin(event, win)
+  })
+
+  ipcMain.handle('logout', async () => {
+    await minecraft.logout()
   })
 
   ipcMain.on('invalidateData', event => {
