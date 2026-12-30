@@ -185,6 +185,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@electron-forge/multi-logger@npm:8.1.2":
+  version: 8.1.2
+  resolution: "@electron-forge/multi-logger@npm:8.1.2"
+  dependencies:
+    debug: "npm:^4.3.1"
+    ink: "npm:^7.1.1"
+    react: "npm:^19.2.0"
+    string-width: "npm:^8.2.0"
+    wrap-ansi: "npm:^10.0.0"
+  checksum: 10c0/56c95a79f7850af39287ebbded1cab5a1be51938567cfa268075ef2c73de7b89c0816ebad9d86007161c9558e9f2d92732e57c999b70cdc8f25629912d2b2034
+  languageName: node
+  linkType: hard
+
 "@electron-forge/plugin-auto-unpack-natives@npm:^8.0.1":
   version: 8.0.1
   resolution: "@electron-forge/plugin-auto-unpack-natives@npm:8.0.1"
@@ -226,12 +239,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electron-forge/publisher-github@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "@electron-forge/publisher-github@npm:8.0.1"
+"@electron-forge/publisher-base@npm:8.1.2":
+  version: 8.1.2
+  resolution: "@electron-forge/publisher-base@npm:8.1.2"
   dependencies:
-    "@electron-forge/publisher-base": "npm:8.0.1"
-    "@electron-forge/shared-types": "npm:8.0.1"
+    "@electron-forge/shared-types": "npm:8.1.2"
+  checksum: 10c0/ad1b714f3aceb8fa23e9c0a88a94677ccc8346a9a23cabf6956a91fb91b39bb419571a3373b468954d0d310cb8a0babaa9630b475d9cccbdb79e7736605104f3
+  languageName: node
+  linkType: hard
+
+"@electron-forge/publisher-github@npm:^8.1.2":
+  version: 8.1.2
+  resolution: "@electron-forge/publisher-github@npm:8.1.2"
+  dependencies:
+    "@electron-forge/publisher-base": "npm:8.1.2"
+    "@electron-forge/shared-types": "npm:8.1.2"
     "@octokit/core": "npm:^5.2.1"
     "@octokit/plugin-retry": "npm:^6.1.0"
     "@octokit/request-error": "npm:^5.1.1"
@@ -239,7 +261,7 @@ __metadata:
     "@octokit/types": "npm:^6.1.2"
     debug: "npm:^4.3.1"
     mime-types: "npm:^2.1.25"
-  checksum: 10c0/b962691a53d8d1ca731340c9ca13621bb793a1b1979a08151518556a75486d7d1b2044d2f7b8ba1eb2b9751617d20e3e410390d323bf1e26cc1876b64ed3b1fe
+  checksum: 10c0/16ef45989ad4634c6b1f73498464019c2bb94d28986682ae74a2c992a5e046d687ca9a1557b70c24e48ec3b6ff28b69e84f5095088152e24ed853475c42dca4e
   languageName: node
   linkType: hard
 
@@ -255,12 +277,34 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@electron-forge/shared-types@npm:8.1.2":
+  version: 8.1.2
+  resolution: "@electron-forge/shared-types@npm:8.1.2"
+  dependencies:
+    "@electron-forge/multi-logger": "npm:8.1.2"
+    "@electron-forge/tracer": "npm:8.1.2"
+    "@electron/packager": "npm:^20.3.0"
+    "@electron/rebuild": "npm:^4.2.0"
+    listr2: "npm:^11.1.0"
+  checksum: 10c0/5f2465236a81333b700f53d0b430c5fc0d4301e91f23cb8b6887c9dba1acf5906ea2788c75ef34ce82258461afb6abaeadc9d97eae5426699e3fb8e1311b49fd
+  languageName: node
+  linkType: hard
+
 "@electron-forge/tracer@npm:8.0.1":
   version: 8.0.1
   resolution: "@electron-forge/tracer@npm:8.0.1"
   dependencies:
     chrome-trace-event: "npm:^1.0.3"
   checksum: 10c0/22c340c95b886806e35c8f257461d1c95522000e458c01775db0022818603a8013c82a3987708d9c8cec0ae184ea5d17499a727cd35a0f0aa861bbd03ad816bf
+  languageName: node
+  linkType: hard
+
+"@electron-forge/tracer@npm:8.1.2":
+  version: 8.1.2
+  resolution: "@electron-forge/tracer@npm:8.1.2"
+  dependencies:
+    chrome-trace-event: "npm:^1.0.3"
+  checksum: 10c0/d0d99053f3c18d7efd0d8da4c6627b6e01d296ccd8a4a276d5aa07788a057de62ccbc9581a1447aaa23c6873a1e52a1a969b11a78b60313d9df66951e05ce78b
   languageName: node
   linkType: hard
 
@@ -1637,7 +1681,7 @@ __metadata:
     "@electron-forge/maker-zip": "npm:^8.0.1"
     "@electron-forge/plugin-auto-unpack-natives": "npm:^8.0.1"
     "@electron-forge/plugin-vite": "npm:8.0.1"
-    "@electron-forge/publisher-github": "npm:^8.0.1"
+    "@electron-forge/publisher-github": "npm:^8.1.2"
     "@eslint/js": "npm:^10.0.1"
     "@tailwindcss/forms": "npm:^0.5.11"
     "@tailwindcss/vite": "npm:^4.3.5"
