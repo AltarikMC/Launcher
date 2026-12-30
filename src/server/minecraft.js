@@ -4,10 +4,11 @@ import fs from 'fs'
 import crypto from 'crypto'
 import { join } from 'path'
 import logger from 'electron-log'
-import { Auth } from 'msmc'
 import decompress from '@xhmikosr/decompress'
 import decompressTar from '@xhmikosr/decompress-targz'
 import decompressUnzip from '@xhmikosr/decompress-unzip'
+import { interactiveLogin, silentLogin, refreshAuthorization, isCancel, AuthError, clearAuthSession } from './auth/microsoft.js'
+import * as authStore from './auth/store.js'
 
 const { Client } = mlc
 
@@ -35,39 +36,113 @@ export default class Minecraft {
   /**
      * Used to login through a Microsoft account
      */
-  microsoftLogin (event) {
-    const authManager = new Auth('select_account')
-    authManager.launch('electron').then(async xboxManager => {
-      xboxManager.getMinecraft().then(async token => {
-        if (!token.isDemo()) {
-          this.auth = token.mclc()
-          logger.info('[MS login] User has been connected successfully to them account')
-          // win.loadFile('src/client/index.html')
-          event.sender.send('loginSuccess')
-        } else {
-          event.sender.send('loginError', { title: 'Erreur de connexion', body: 'Vous ne possèdez pas de licence Minecraft sur ce compte' })
-          logger.error("[MS login] User haven't purchase the game")
-          // this.showNotification('Erreur de connexion', 'Vous ne possèdez pas de licence Minecraft sur ce compte', 'error')
-        }
-      }).catch(err => {
-        event.sender.send('loginError', { title: 'Erreur de connexion à Mojang', body: err })
-        // this.showNotification('Erreur de connexion à Mojang', err, 'error')
-        logger.error('[MS login] ' + err)
-      })
-    }).catch(err => {
-      if (err !== 'error.gui.closed') {
-        event.sender.send('loginError', { title: 'Une erreur de connexion à Xbox est survenue', body: err })
-
-        // this.showNotification('Une erreur de connexion à Xbox est survenue', err, 'error')
-        logger.error('[MS login] ' + err)
-      } else {
+  async microsoftLogin (event, parentWindow) {
+    try {
+      const result = await interactiveLogin(parentWindow)
+      this.auth = result.authorization
+      logger.info('[MS login] User has been connected successfully to their account')
+      event.sender.send('loginSuccess')
+    } catch (err) {
+      if (isCancel(err)) {
         logger.info('Login cancelled')
         event.sender.send('loginCancel')
+        return
       }
-    })
+
+      logger.error('[MS login] ' + (err && err.message ? err.message : err))
+      if (err instanceof AuthError && err.reason) {
+        logger.error('[MS login] reason: ' + err.reason)
+      }
+
+      const body = err instanceof AuthError && err.userMessage
+        ? err.userMessage
+        : 'Une erreur de connexion est survenue. Réessayez plus tard.'
+      event.sender.send('loginError', { title: 'Erreur de connexion', body })
+    }
   }
 
-  launch (event, args) {
+  /**
+     * Restore the previous session from the stored refresh token.
+     */
+  async restoreSession () {
+    const storedAccount = await authStore.load()
+    if (!storedAccount) {
+      logger.info('[MS login] No stored account, waiting for an interactive login')
+      return
+    }
+
+    try {
+      const result = await silentLogin(storedAccount)
+      if (!result) {
+        logger.info('[MS login] Unable to restore the stored session')
+        return
+      }
+
+      this.auth = result.authorization
+      logger.info('[MS login] Session restored from the stored refresh token')
+    } catch (err) {
+      const reason = err instanceof AuthError && err.reason ? ` (${err.reason})` : ''
+      logger.info('[MS login] Unable to restore the stored session' + reason)
+    }
+  }
+
+  /**
+     * Refresh the Minecraft token if needed before launching the game.
+     */
+  async ensureFreshAuth () {
+    if (!this.auth) {
+      return { ok: false, sessionExpired: true }
+    }
+
+    try {
+      this.auth = await refreshAuthorization(this.auth)
+      return { ok: true }
+    } catch (err) {
+      logger.warn('[MS login] ' + (err && err.message ? err.message : err))
+
+      const sessionExpired = err instanceof AuthError &&
+        (err.reason === 'AUTH_INVALID_GRANT' || err.reason === 'AUTH_NO_SESSION')
+
+      if (sessionExpired) {
+        this.auth = null
+        return { ok: false, sessionExpired: true }
+      }
+
+      return {
+        ok: false,
+        sessionExpired: false,
+        message: err instanceof AuthError && err.userMessage
+          ? err.userMessage
+          : 'Une erreur de connexion est survenue. Réessayez plus tard.'
+      }
+    }
+  }
+
+  async logout () {
+    authStore.clear()
+    this.auth = null
+
+    try {
+      await clearAuthSession()
+    } catch (err) {
+      logger.warn('[MS login] unable to clear the Microsoft session: ' + (err && err.message ? err.message : err))
+    }
+
+    logger.info('[MS login] User logged out')
+  }
+
+  async launch (event, args) {
+    const authStatus = await this.ensureFreshAuth()
+    if (!authStatus.ok) {
+      if (authStatus.sessionExpired) {
+        event.sender.send('sessionExpired')
+      } else {
+        event.sender.send('launchError', { title: 'Erreur de connexion', body: authStatus.message })
+        event.sender.send('close', 1)
+      }
+      return
+    }
+
     this.extractJava(Number(args.chapter), event).then((javaPath) => {
       this.extractMods(Number(args.chapter), event).then((chapter) => {
         this.launcher.launch({
